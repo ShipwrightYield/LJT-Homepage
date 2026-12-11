@@ -1,0 +1,30 @@
+name: Verify site content
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --baseurl /LJT-Homepage
+        env:
+          JEKYLL_ENV: production
+      - name: Verify publications on about and publications pages
+        run: |
+          for title in "SynLogic" "Perception Bottleneck" "Universal Truthfulness Hyperplane" "In-Context Sharpness" "C-Eval" "Composing Parameter-Efficient Modules"; do
+            grep -q "$title" _site/index.html || { echo "Missing '$title' on about page"; exit 1; }
+            grep -q "$title" _site/publications/index.html || { echo "Missing '$title' on publications page"; exit 1; }
+          done
+          grep -q "jliugi@connect.ust.hk" _site/index.html || { echo "Missing email"; exit 1; }
+          grep -q "Vicent0205" _site/index.html || { echo "Missing GitHub"; exit 1; }
+          grep -q "Zhiyuan Honor Scholarship" _site/index.html || { echo "Missing scholarship"; exit 1; }
+          echo "All content checks passed"
